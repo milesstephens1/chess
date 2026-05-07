@@ -1,0 +1,8 @@
+@font-face {
+  font-family: DMSans;
+  src: url(./assets/fonts/DM_Sans/DMSans-VariableFont_opsz\,wght.ttf);
+}
+
+* {
+  font-family: DMSans;
+}

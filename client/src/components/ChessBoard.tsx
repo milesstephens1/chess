@@ -1,6 +1,7 @@
 import ChessSquare from "./ChessSquare";
+import { error } from "console";
 
-const ChessBoard = () => {
+const ChessBoard = ({ gameID }) => {
   const rows = 8;
   const cols = 8;
 
@@ -10,12 +11,7 @@ const ChessBoard = () => {
         <div className="row" key={rowIndex}>
           {Array.from({ length: cols }).map((_, colIndex) => {
             const isBlack = (rowIndex + colIndex) % 2 === 1;
-            return (
-              <div
-                key={colIndex}
-                className={`chess-square-${isBlack ? "b" : "w"}`}
-              />
-            );
+            return <ChessSquare key={colIndex} c={isBlack ? "b" : "w"} />;
           })}
         </div>
       ))}

@@ -1,13 +1,41 @@
-import React from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
+const port = Number(process.env.PORT);
+const dbHost = process.env.DB_HOST;
 
-const Display = () => {
+const Display = ({ gameID }) => {
+  const [moveList, setMoveList] = useState([]);
+
+  async function getMoveList() {
+    try {
+      const healthCheck = await axios.get(`http://${dbHost}:${port}/health`);
+      if (healthCheck.data === "ok") {
+        const response = await axios.get(
+          `http://${dbHost}:${port}/games/${gameID}/moves`,
+        );
+        return response.data;
+      } else {
+        return [];
+      }
+    } catch (e) {
+      console.error("Axios Error (getMoveList): ", e);
+      return [];
+    }
+  }
+
+  useEffect(() => {
+    async function load() {
+      const moves = await getMoveList();
+      setMoveList(moves);
+    }
+    load();
+  }, [gameID]);
+
   return (
     <div className="display-container">
       <h1>Display</h1>
       <ul>
-        <li>Move 1</li>
-        <li>Move 2</li>
-        <li>Move 3</li>
+        <li>{moveList.map((move) => move["notation"])}</li>
       </ul>
     </div>
   );

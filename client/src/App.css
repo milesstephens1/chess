@@ -1,3 +1,6 @@
+:root {
+  --lightgray: rgb(127.5, 127.5, 127.5);
+}
 .container {
   width: 100vw;
   display: flex;
@@ -16,7 +19,6 @@
 
 .board {
   display: inline-block;
-  border: 2px solid black;
 }
 
 .display-container {
@@ -33,7 +35,17 @@
   width: 75px;
   height: 75px; 
   background-color: white;
-  border: none;
+  border: 0 solid transparent;
+  cursor: pointer;
+  transition: border ease 0.2s, background-color linear 0.1s;  
+}
+
+.chess-square-w:hover {
+  border: 5px solid var(--lightgray);
+}
+
+.chess-square-w:active {
+  background-color: rgb(200, 200, 200);
 }
 
 .chess-square-b {
@@ -42,5 +54,15 @@
   width: 75px;
   height: 75px;
   background-color: black;
-  border: none;
+  border: 0 solid transparent;
+  cursor: pointer;
+  transition: border ease 0.2s, background-color linear 0.1s;
+}
+
+.chess-square-b:hover {
+  border: 5px solid var(--lightgray);
+}
+
+.chess-square-b:active {
+  background-color: rgb(55, 55, 55);
 }

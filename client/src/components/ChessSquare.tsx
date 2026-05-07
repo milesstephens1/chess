@@ -1,10 +1,7 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-const ChessSquare = ({ c }) => {
+const ChessSquare = ({ c }: { c: "b" | "w" }) => {
   const [isClicked, setIsClicked] = useState(false);
-  useEffect(() => {
-    console.log("Clicked!");
-  }, [isClicked]);
 
   return (
     <button
