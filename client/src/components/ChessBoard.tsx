@@ -1,5 +1,4 @@
 import ChessSquare from "./ChessSquare";
-import { error } from "console";
 
 const ChessBoard = ({ gameID }) => {
   const rows = 8;

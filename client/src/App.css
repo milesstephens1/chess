@@ -22,11 +22,11 @@
 }
 
 .display-container {
-  margin: 10px
+  margin: 10px;
 }
 
 .row {
-  display: flex
+  display: flex;
 }
 
 .chess-square-w {
