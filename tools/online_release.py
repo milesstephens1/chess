@@ -7,7 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FILES = [
     "client/package.json", "client/package-lock.json", "client/vite.online.ts",
     *("client/src/online/" + name for name in (
-        "Account.tsx", "App.tsx", "Board.tsx", "Lobby.tsx", "Match.tsx",
+        "Account.tsx", "App.tsx", "Arcade.tsx", "Board.tsx", "Lobby.tsx", "Match.tsx",
+        "Piece.tsx", "useArcade.ts",
         "Members.tsx", "index.html", "main.tsx", "online.css", "types.ts", "useMatch.ts")),
     *("server/online/" + name for name in (
         "accounts.py", "app.py", "clock.py", "games.py", "presence.py",

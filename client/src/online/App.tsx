@@ -1,3 +1,5 @@
+import { Logo, Marquee, Skyline } from './Arcade'
+import { useArcade } from './useArcade'
 import { useState } from 'react'
 import { useMatch } from './useMatch'
 import Account from './Account'
@@ -9,27 +11,29 @@ export default function App() {
   const { snapshot, game, select, send, act, busy, connected, now, entry, link, error } = useMatch()
   const [mode, setMode] = useState(entry.mode)
 
+  const {sound, toggle} = useArcade(game, now)
+  const audioButton = <button className="sound" type="button" aria-pressed={sound} onClick={toggle}>
+    <svg width="21" height="18" viewBox="0 0 21 18" fill="currentColor" aria-hidden="true">
+      <path d="M1 6h4l6-5v16l-6-5H1z"/>
+      <path d={sound ? "M14 5q4 4 0 8M17 2q6 7 0 14" : "M14 6l6 6m0-6-6 6"} stroke="currentColor" strokeWidth="2" fill="none"/>
+    </svg>
+    Sound {sound ? 'on' : 'off'}
+  </button>
+
   if (!snapshot) {
     return (
-      <main className="container py-5" data-bs-theme="dark">
-        <div className="row justify-content-center">
-          <div className="col-12 col-md-8 col-lg-6">
-            <div className="text-center mb-4">
-              <h1 className="display-5 fw-bold">Tempo</h1>
-              <p className="text-body-secondary mb-0">Play together, in real time.</p>
-            </div>
+      <main className="entry" data-bs-theme="dark">
+        <Skyline />
+        {audioButton}
+        <div className="arcade">
+          <Marquee />
+          <div className="console-panel">
             <Account mode={mode} token={entry.token} send={send} error={error} />
-            <div className="text-center mt-3">
-              {mode !== 'login' ? (
-                <button type="button" className="btn btn-link" onClick={() => setMode('login')}>
-                  Use login instead
-                </button>
-              ) : entry.mode === 'join' ? (
-                <button type="button" className="btn btn-link" onClick={() => setMode('join')}>
-                  Back to join invitation
-                </button>
-              ) : null}
-            </div>
+            {mode !== 'login' ? (
+              <button type="button" className="btn btn-link" onClick={() => setMode('login')}>Use login instead</button>
+            ) : entry.mode === 'join' ? (
+              <button type="button" className="btn btn-link" onClick={() => setMode('join')}>Back to join invitation</button>
+            ) : null}
           </div>
         </div>
       </main>
@@ -45,16 +49,18 @@ export default function App() {
   }
 
   return (
-    <main className="container py-4 py-md-5" data-bs-theme="dark">
-      <header className="d-flex flex-wrap align-items-center gap-2 gap-md-3 mb-4 pb-3 border-bottom">
-        <h1 className="h3 fw-bold mb-0 me-auto">Tempo</h1>
+    <main className="club container" data-bs-theme="dark">
+      <Skyline />
+      <header className="topbar">
+        <Logo />
+        {audioButton}
         <span className={`badge ${connected ? 'text-bg-success' : 'text-bg-secondary'}`}>
           {connected ? 'Connected' : 'Reconnecting…'}
         </span>
         <span className="text-body-secondary">@{snapshot.me.username}</span>
-        <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => select('')}>
+        {game && <button type="button" className="btn btn-outline-secondary btn-sm" onClick={() => select('')}>
           Lobby
-        </button>
+        </button>}
       </header>
 
       {error && (
@@ -92,7 +98,7 @@ export default function App() {
       )}
 
       {game ? (
-        <Match game={game} act={act} now={now} busy={busy} connected={connected} uid={snapshot.me.id} />
+        <Match key={game.id} game={game} act={act} now={now} busy={busy} connected={connected} uid={snapshot.me.id} />
       ) : (
         <>
           <Lobby games={snapshot.matches} send={send} select={select} />

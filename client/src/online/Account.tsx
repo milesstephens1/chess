@@ -17,7 +17,6 @@ export default function Account({ token, mode, send, error }: AccountProps) {
   const isRegister = mode === "invite" || mode === "join";
   const hasToken = token.length > 0;
 
-  const title = isRecover ? "Recover account" : isSetup ? "Set up Tempo" : isRegister ? "Create account" : "Welcome back";
   const heading = isRecover ? "Recover access" : isSetup ? "Initialize Tempo" : isRegister ? "Join Tempo" : "Sign in";
   const action = isRecover ? "recover" : isSetup ? "setup" : isRegister ? "register" : "login";
   const submitLabel = isRecover ? "Recover" : isSetup ? "Set up" : isRegister ? "Create account" : "Sign in";
@@ -40,65 +39,32 @@ export default function Account({ token, mode, send, error }: AccountProps) {
   }
 
   return (
-    <>
-      <div className="row justify-content-center">
-        <div className="col-12">
-          <div className="card bg-dark text-light border-secondary shadow-lg">
-            <div className="card-body p-4 p-md-5">
-              <p className="text-uppercase text-info fw-semibold small letter-spacing mb-2">Tempo</p>
-              <h2 className="h3 mb-1">{heading}</h2>
-              <p className="text-secondary mb-4">{title} — your time, kept in rhythm.</p>
-
-              {error ? (
-                <div className="alert alert-danger" role="alert">{error}</div>
-              ) : null}
-
-              <form onSubmit={onSubmit} noValidate>
-                {!isRecover && (
-                  <div className="mb-3">
-                    <label className="form-label" htmlFor="account-username">Username</label>
-                    <input
-                      id="account-username"
-                      className="form-control bg-dark text-light border-secondary"
-                      type="text"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      autoComplete={action === "login" ? "username" : "username"}
-                      required
-                      disabled={busy}
-                    />
-                  </div>
-                )}
-
-                <div className="mb-4">
-                  <label className="form-label" htmlFor="account-password">Password</label>
-                  <input
-                    id="account-password"
-                    className="form-control bg-dark text-light border-secondary"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete={isSetup || isRegister ? "new-password" : "current-password"}
-                    required
-                    disabled={busy}
-                  />
-                </div>
-
-                {hasToken && action !== "login" && (
-                  <p className="text-secondary small mb-4">
-                    {isSetup ? "A setup token was provided." : isRecover ? "A recovery token was provided." : "An invitation token was provided."}
-                  </p>
-                )}
-
-                <button className="btn btn-info w-100" type="submit" disabled={busy}>
-                  {busy ? "Working…" : submitLabel}
-                </button>
-              </form>
-            </div>
-          </div>
-          <p className="text-center text-secondary small mt-3">Tempo</p>
-        </div>
-      </div>
-    </>
+    <form className="player" onSubmit={onSubmit}>
+      <div className="panel-label"><i aria-hidden="true" />Player access<span aria-hidden="true" className="bars" /></div>
+      <h2>{heading}</h2>
+      {error && <p role="alert" className="alert alert-danger">{error}</p>}
+      {!isRecover && <label htmlFor="account-username">
+        Username
+        <span className="field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 1h6v2h1v5h-2v2H8V8H6V3h1zM4 12h12v2h2v4H2v-4h2z"/></svg>
+          <input id="account-username" placeholder="Player name" value={username}
+            onChange={e=>setUsername(e.target.value)} autoComplete="username" autoCapitalize="none"
+            required maxLength={24} disabled={busy}/>
+        </span>
+      </label>}
+      <label htmlFor="account-password">
+        Password
+        <span className="field">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path fillRule="evenodd" d="M5 8V4h2V2h6v2h2v4h2v10H3V8zm2 0h6V4H7zm2 3v4h2v-4z"/></svg>
+          <input type="password" id="account-password" placeholder={action==="login" ? "Enter password" : "12–128 characters"}
+            value={password} onChange={e=>setPassword(e.target.value)} required disabled={busy}
+            autoComplete={action==="login" ? "current-password" : "new-password"}/>
+        </span>
+      </label>
+      <button className="btn btn-primary launch" type="submit" disabled={busy}>
+        <span aria-hidden="true" className="triangle" /> {busy ? "Working…" : submitLabel}
+      </button>
+      <p className="entry-note">{hasToken && action!== "login" ? "Private link detected" : "New player? Use an invite link to join."}</p>
+    </form>
   );
 }

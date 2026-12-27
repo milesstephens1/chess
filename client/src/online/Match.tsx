@@ -79,7 +79,7 @@ export default function Match({ game: g, now, act, busy, connected, uid }: Props
     <div className="match-grid">
       <Board game={g} play={(uci) => void act('move', uci)} disabled={boardDisabled} />
       <aside className="match-aside" aria-label="Match information">
-        <h2 className="visually-hidden">Match status</h2>
+        <h2 className="panel-label"><i aria-hidden="true" />{g.control === "unlimited" ? "Unlimited" : g.control} <span>Match</span></h2>
         <p role="status" aria-live="polite">
           {statusText}
         </p>
@@ -114,7 +114,7 @@ export default function Match({ game: g, now, act, busy, connected, uid }: Props
         )}
 
         {g.phase === 'countdown' && (
-          <p className="match-countdown" aria-label={`Game starts in ${countdownSeconds} seconds`}>
+          <p key={countdownSeconds} className="match-countdown" aria-label={`Game starts in ${countdownSeconds} seconds`}>
             Game starts in {countdownSeconds} second{countdownSeconds === 1 ? '' : 's'}…
           </p>
         )}
@@ -150,7 +150,7 @@ export default function Match({ game: g, now, act, busy, connected, uid }: Props
             )}
             {canClaim && (
               <button type="button" className="btn btn-success" disabled={!canClaim} onClick={() => void act('claim')}>
-                Claim result
+                Claim draw
               </button>
             )}
             {g.offer !== null && g.offer !== undefined && g.offer !== opponentSide && (

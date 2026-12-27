@@ -4,14 +4,13 @@ import unittest
 from fastapi.testclient import TestClient
 
 import online.app
-from test_accounts import AccountTests, BASE_URL, PASSWORD, TEST_DATABASE
+import test_accounts
+from test_accounts import BASE_URL, PASSWORD, TEST_DATABASE
 
 
 @unittest.skipUnless(TEST_DATABASE, 'local only')
 class InviteTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        AccountTests.setUpClass()
+    setUp = test_accounts.AccountTests.setUp
 
     def test_invites(self):
         with TestClient(online.app.app, base_url=BASE_URL, headers={'origin': BASE_URL}) as c:
@@ -39,6 +38,37 @@ class InviteTests(unittest.TestCase):
 
             r = c.post('/api/create', json={'username': 'alice'})
             self.assertEqual(r.status_code, 200)
+
+    def test_link_race(self):
+        from concurrent.futures import ThreadPoolExecutor
+        import psycopg
+        from fastapi.testclient import TestClient
+        import online
+
+        with TestClient(online.app.app, base_url=BASE_URL, headers={"origin": BASE_URL}) as host:
+            host.post('/api/setup', json=dict(username='alice', password=PASSWORD, token=os.environ['CHESS_SETUP_TOKEN']))
+            token = host.post('/api/create', json={}).json()['token']
+
+            def register(username):
+                client = TestClient(online.app.app, base_url=BASE_URL, headers={"origin": BASE_URL})
+                return client.post('/api/register', json=dict(username=username, password=PASSWORD, token=token))
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = list(pool.map(register, ['bob', 'sam']))
+
+            token = host.post('/api/create', json={}).json()['token']
+            with psycopg.connect(os.environ['DATABASE_URL']) as conn:
+                conn.execute("UPDATE tickets SET expires=now()-interval '1 second'")
+                conn.commit()
+            self.assertEqual(register('carol').status_code, 403)
+
+        self.assertEqual(sorted(r.status_code for r in results), [200, 403])
+
+        with psycopg.connect(os.environ['DATABASE_URL']) as conn, conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM members")
+            self.assertEqual(cur.fetchone()[0], 2)
+            cur.execute("SELECT count(*) FROM matches WHERE guest IS NOT NULL")
+            self.assertGreater(cur.fetchone()[0], 0)
 
 
 if __name__ == '__main__':

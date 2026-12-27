@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Piece from "./Piece";
 import type { FormEvent } from "react";
 import type { Game, Send } from "./types";
 
@@ -39,10 +40,15 @@ export default function Lobby({ games, send, select }: LobbyProps) {
   return (
     <section className="card bg-dark text-light border-secondary shadow" aria-labelledby="lobby-heading">
       <div className="card-body p-4">
-        <h2 id="lobby-heading" className="card-title h4 mb-1">Online Lobby</h2>
-        <p className="card-text text-secondary mb-4">Start a game or join an open match.</p>
+        <div className="lobby-emblem" aria-hidden="true">
+          <span className="piece-black"><Piece kind="r" /></span>
+          <span className="piece-white"><Piece kind="n" /></span>
+          <span className="piece-black"><Piece kind="p" /></span>
+        </div>
+        <h2 id="lobby-heading" className="card-title h4 mb-1">Game lobby</h2>
+        <p className="card-text text-secondary mb-4">Challenge a member or create a private link.</p>
 
-        <form onSubmit={create} className="row g-3 align-items-end mb-4" aria-label="Create a game">
+        <form onSubmit={create} className="row g-3 align-items-start mb-4" aria-label="Create a game">
           <div className="col-12 col-md-5">
             <label htmlFor="lobby-opponent" className="form-label">Opponent username <span className="text-secondary">(optional)</span></label>
             <input
@@ -53,7 +59,7 @@ export default function Lobby({ games, send, select }: LobbyProps) {
               placeholder="Leave blank for a shareable link"
               autoComplete="off"
             />
-            <div className="form-text text-secondary">Blank creates a link anyone can open.</div>
+            <div className="form-text text-secondary">Leave blank for a single-use invite.</div>
           </div>
           <div className="col-6 col-md-4">
             <label htmlFor="lobby-clock" className="form-label">Clock</label>
@@ -64,11 +70,11 @@ export default function Lobby({ games, send, select }: LobbyProps) {
               onChange={(e) => setControl(e.target.value)}
             >
               {CLOCKS.map((clock) => (
-                <option key={clock} value={clock}>{clock === "unlimited" ? "Unlimited" : `${clock} min`}</option>
+                <option key={clock} value={clock}>{clock === "unlimited" ? "Unlimited" : clock.replace("+", " min + ") + " sec"}</option>
               ))}
             </select>
           </div>
-          <div className="col-6 col-md-3 d-grid">
+          <div className="col-6 col-md-3 d-grid create">
             <button type="submit" className="btn btn-success" disabled={busy}>Create game</button>
           </div>
         </form>

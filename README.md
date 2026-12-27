@@ -88,7 +88,7 @@ Before upgrading, take a secure PostgreSQL dump and restore it separately. Never
 
 ### Local tests only
 
-Use only an isolated migrated PostgreSQL database at `127.0.0.1/chess_test`. Set `CHESS_TEST_URL` to the same value as `DATABASE_URL`; tests truncate it:
+New API tests create their own temporary schema per test and drop only it, so no migration is needed, using a local `127.0.0.1/chess_test` PostgreSQL URL with no query parameters, with `CHESS_TEST_URL` and `DATABASE_URL` set to the same value. Require `CHESS_SETUP_TOKEN` to be a random token of at least 24 characters and set `ALLOWED_ORIGIN` to `http://127.0.0.1:39201`.
 
 ```bash
 cd server
