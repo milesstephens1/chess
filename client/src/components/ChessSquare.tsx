@@ -1,14 +1,11 @@
-import { useState } from "react";
+import type { FC } from "react";
 
-const ChessSquare = ({ c }: { c: "b" | "w" }) => {
-  const [isClicked, setIsClicked] = useState(false);
+interface ChessSquareProps {
+  light: boolean;
+}
 
-  return (
-    <button
-      className={`chess-square-${c}`}
-      onClick={() => setIsClicked(!isClicked)}
-    ></button>
-  );
-};
+const ChessSquare: FC<ChessSquareProps> = ({ light }) => (
+  <span className={`square ${light ? "square-light" : "square-dark"}`} aria-hidden="true" />
+);
 
 export default ChessSquare;

@@ -74,7 +74,7 @@ class GameCreate(BaseModel):
 
 
 class GameUpdate(BaseModel):
-  result: GameResult | None = None
+  result: GameResult = GameResult.ONGOING
   end_time: datetime | None = None
 
 

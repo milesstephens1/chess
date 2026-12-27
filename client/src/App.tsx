@@ -1,43 +1,51 @@
-import ChessBoard from "./components/ChessBoard";
-import "./App.css";
-import Display from "./components/Display";
 import { useEffect, useState } from "react";
-import { getPlayers } from "./util/utils";
+import ChessBoard from "./components/ChessBoard";
 import ChessModal from "./components/ChessModal";
+import Display from "./components/Display";
+import { getPlayers, postGame, type Player } from "./util/utils";
+import "./App.css";
 
-const App = () => {
-  const [gameID, setGameID] = useState<number | null>(null);
-  const [player1, setPlayer1] = useState<string | null>(null);
-  const [player2, setPlayer2] = useState<string | null>(null);
-  const [timer, setTimer] = useState<int>(0);
+type Match = { id: number; white: string; black: string };
+
+export default function App() {
+  const [match, setMatch] = useState<Match | null>(null);
+  const [players, setPlayers] = useState<Player[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    let intervalId;
+    const controller = new AbortController();
+    getPlayers(controller.signal).then(
+      list => { if (!controller.signal.aborted) setPlayers(list); },
+      () => { if (!controller.signal.aborted) setFailed(true); },
+    );
+    return () => controller.abort();
+  }, [attempt]);
 
-    const timeoutId = setTimeout(() => {
-      intervalId = setInterval(() => {
-        setTimer((prev: int) => prev + 1);
-        setPlayer1(getPlayers);
-      }, 1000);
-    }, 2000);
+  function reload() {
+    setFailed(false);
+    setPlayers(null);
+    setAttempt(value => value + 1);
+  }
 
-    return () => {
-      clearTimeout(timeoutId);
-      clearInterval(intervalId);
-    };
-  }, []);
+  async function start(whiteId: number, blackId: number) {
+    const white = players?.find(player => player.id === whiteId);
+    const black = players?.find(player => player.id === blackId);
+    if (!white || !black) throw new Error("Unknown player");
+    const game = await postGame(white.id, black.id);
+    setMatch({ id: game.id, white: white.username, black: black.username });
+    return game.id;
+  }
 
   return (
     <>
       <div className="container">
-        <ChessBoard gameID={gameID} />
-        <Display gameID={gameID} player1={player1} player2={player2} />
+        <ChessBoard />
+        <Display key={match?.id} match={match} />
       </div>
       <div>
-        <ChessModal gameID={gameID} setGameID={setGameID} />
+        <ChessModal players={players} failed={failed} reload={reload} start={start} />
       </div>
     </>
   );
-};
-
-export default App;
+}

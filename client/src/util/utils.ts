@@ -1,57 +1,45 @@
 import axios from "axios";
-const port = Number(import.meta.env.VITE_PORT);
-const dbHost = import.meta.env.VITE_DB_HOST;
+
+const host = import.meta.env?.VITE_DB_HOST || "127.0.0.1";
+const port = import.meta.env?.VITE_PORT || "8000";
+const origin = `http://${host}:${port}`;
+
+export type Player = { id: number; username: string };
+export type Game = { id: number; white_player_id: number; black_player_id: number };
+export type Move = { id: number; game_id: number; move_number: number; notation: string };
+
+export async function getPlayers(signal?: AbortSignal) {
+  const players: Player[] = [];
+  for (;;) {
+    const { data } = await axios.get<Player[]>(`${origin}/players`, {
+      params: { skip: players.length, limit: 100 }, signal,
+    });
+    players.push(...data);
+    if (data.length < 100) return players;
+  }
+}
 
 export async function getGame() {
-  try {
-    const response = await axios.get(`http://${dbHost}:${port}/games`);
-    return response.data;
-  } catch (e) {
-    console.error("Axios Error (getGame): ", e);
-  }
-};
-
-export async function postGame(w_player_id: int, b_player_id: int) {
-  if (Number.isInteger(w_player_id) || Number.isInteger(b_player_id)) {
-    console.warn('white and black player ids must be an integer');
-    w_player_id = Number(w_player_id);
-    b_player_id = Number(b_player_id);
-  }
-  try {
-    const response = await axios.post(`http://${dbHost}:${port}/games`, {
-      white_player_id: w_player_id,
-      black_player_id: b_player_id 
-    });
-    return response.data;
-  } catch (e) {
-    console.error("Axios error (postGame): ", e);
-    return [];
-  }
+  return (await axios.get<Game[]>(`${origin}/games`)).data;
 }
 
-export async function getMoveList(gameID) {
-  try {
-    const healthCheck = await axios.get(`http://${dbHost}:${port}/health`);
-    if (healthCheck.data === "ok") {
-      const response = await axios.get(
-        `http://${dbHost}:${port}/games/${gameID}/moves`,
-      );
-      return response.data;
-    } else {
-      return [];
-    }
-  } catch (e) {
-    console.error("Axios Error (getMoveList): ", e);
-    return [];
+export async function postGame(white: number, black: number) {
+  if (![white, black].every(id => Number.isSafeInteger(id) && id > 0) || white === black) {
+    throw new Error("Choose two different players.");
   }
+  const { status, data } = await axios.post<Game>(`${origin}/games`, {
+    white_player_id: white,
+    black_player_id: black,
+  });
+  if (status !== 201 || !Number.isSafeInteger(data.id) || data.id <= 0 ||
+      data.white_player_id !== white || data.black_player_id !== black) {
+    throw new Error("Invalid game response.");
+  }
+  return data;
 }
 
-export async function getPlayers() {
-  try {
-    const response = await axios.get(`https://${dbHost}:${port}/players`);
-    return response.data;
-  } catch(e) {
-    console.error("Axios Error (getPlayers(): ", e);
-    return [];
-  } 
+export async function getMoveList(gameID: number | null, signal?: AbortSignal) {
+  if (gameID === null) return [];
+  const { data } = await axios.get<Move[]>(`${origin}/games/${gameID}/moves`, { signal });
+  return data;
 }
